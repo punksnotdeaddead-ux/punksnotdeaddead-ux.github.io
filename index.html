@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Amazon一期一会ルーレット</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f3ec;
+        --surface: #fffdf8;
+        --text: #1e1b16;
+        --dim: #8a8175;
+        --border: #e3dacb;
+        --accent: #c73e1d;
+        --accent-deep: #9c2b12;
+        --accent-ink: #ffffff;
+        --gold: #b8860b;
+        --gold-bright: #d9a92c;
+        --gold-soft: #f3e5bd;
+        --radius: 10px;
+        --font-serif-jp: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171410;
+          --surface: #221e19;
+          --text: #f2ecdf;
+          --dim: #a79c8a;
+          --border: #3a342b;
+          --accent: #e4572e;
+          --accent-deep: #b23c1c;
+          --gold: #d9b45b;
+          --gold-bright: #ecc96f;
+          --gold-soft: #4a3d1e;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "YuGothic", "Noto Sans JP", sans-serif;
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--gold-soft) 1.1px, transparent 1.2px);
+        background-size: 22px 22px;
+        color: var(--text);
+        min-height: 100vh;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      main { max-width: 36rem; margin: 0 auto; padding: 0 1.25rem 2.5rem; }
+
+      /* ---------- Headline ---------- */
+      header { padding-top: 2rem; text-align: center; }
+      .ornament { display: flex; align-items: center; justify-content: center; gap: 0.75rem; color: var(--gold); }
+      .ornament .line { display: block; height: 1px; background: var(--gold); }
+      .ornament .w14 { width: 3.5rem; }
+      .ornament .w24 { width: 6rem; }
+      .ornament .s { font-size: 0.875rem; }
+      .ornament .l { font-size: 1.125rem; }
+      .ornament .xs { font-size: 0.75rem; }
+      h1.title {
+        margin: 0.75rem 0 0;
+        font-family: var(--font-serif-jp);
+        font-size: 3rem;
+        line-height: 1.1;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-shadow: 0 2px 0 var(--gold-soft);
+      }
+      .lead { margin-top: 0.75rem; font-size: 0.875rem; line-height: 1.75; color: var(--dim); }
+
+      /* ---------- Stage ---------- */
+      section.stage { position: relative; margin-top: 2rem; }
+      .card {
+        position: relative;
+        border: 2px solid var(--gold);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 1.75rem 1.25rem;
+        box-shadow: 0 0 0 4px var(--gold-soft), 0 18px 40px rgba(184, 134, 11, 0.18);
+      }
+      .card::after {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 1px solid var(--gold);
+        border-radius: calc(var(--radius) - 4px);
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .display {
+        position: relative;
+        min-height: 11rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .chip {
+        display: inline-block;
+        border-radius: 9999px;
+        padding: 0.25rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        box-shadow: inset 0 0 0 2px var(--gold);
+      }
+      .cat-スキンケア { background: #e8efe9; color: #41584a; }
+      .cat-コスメ { background: #f6e7e4; color: #8a4438; }
+      .cat-ヘアケア { background: #ece7f2; color: #55496e; }
+      .cat-美容家電 { background: #e5ebf2; color: #3e4a6b; }
+      .cat-ガジェット { background: #e8e6df; color: #57503f; }
+      .cat-日用品 { background: #eef0e2; color: #5c6338; }
+      .cat-食品飲料 { background: #f7ecd9; color: #7d5c22; }
+      @media (prefers-color-scheme: dark) {
+        .cat-スキンケア { background: #2c3a31; color: #b9cfc0; }
+        .cat-コスメ { background: #43302c; color: #e3b7ae; }
+        .cat-ヘアケア { background: #38324a; color: #c6bde0; }
+        .cat-美容家電 { background: #2d3547; color: #b3c1de; }
+        .cat-ガジェット { background: #3a362c; color: #d3cbb6; }
+        .cat-日用品 { background: #363a26; color: #ccd3a8; }
+        .cat-食品飲料 { background: #443a24; color: #e6cd97; }
+      }
+      .photo-link { display: block; margin-top: 1rem; }
+      .photo-link img {
+        display: block;
+        margin: 0 auto;
+        max-height: 14rem;
+        width: auto;
+        max-width: 100%;
+        border-radius: 0.5rem;
+        background: #fff;
+        object-fit: contain;
+        padding: 0.5rem;
+        box-shadow: 0 8px 24px rgba(30, 27, 22, 0.16), 0 0 0 1px var(--gold-soft);
+      }
+      .pname {
+        margin: 1rem 0 0;
+        font-family: var(--font-serif-jp);
+        font-size: 1.25rem;
+        line-height: 1.45;
+        font-weight: 600;
+        text-wrap: balance;
+      }
+      .divider { margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: var(--gold); }
+      .divider .line { display: block; height: 1px; width: 2.5rem; background: var(--gold); }
+      .divider .dot { font-size: 10px; }
+      .pdesc { margin: 0.75rem 0 0; font-size: 0.875rem; line-height: 1.75; color: var(--dim); }
+      .hint { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--dim); }
+
+      .result-actions { position: relative; margin-top: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+      .amazon-btn {
+        display: inline-flex;
+        min-height: 3rem;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        padding: 0 1.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        text-decoration: none;
+        background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+        color: #241a02;
+        box-shadow: 0 10px 24px rgba(184, 134, 11, 0.35);
+      }
+      .note { margin: 0; font-size: 0.75rem; color: var(--dim); text-align: center; }
+
+      /* ---------- Medal button ---------- */
+      .medal-wrap { margin-top: 2.5rem; display: flex; flex-direction: column; align-items: center; }
+      .medal-stage { position: relative; width: 12rem; height: 12rem; display: flex; align-items: center; justify-content: center; }
+      .spin-ring {
+        position: absolute; inset: 0;
+        border-radius: 9999px;
+        border: 2px dashed var(--gold);
+        animation: ring-spin 14s linear infinite;
+      }
+      .inner-ring { position: absolute; inset: 0.75rem; border-radius: 9999px; border: 1px solid var(--gold-soft); }
+      .medal-btn {
+        position: relative;
+        width: 10rem; height: 10rem;
+        border: none;
+        border-radius: 9999px;
+        color: var(--accent-ink);
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 32% 28%, #e4572e, var(--accent) 55%, var(--accent-deep));
+        box-shadow: 0 0 0 5px var(--gold-soft), 0 0 0 7px var(--gold), 0 14px 34px rgba(199, 62, 29, 0.4);
+        transition: transform 0.1s ease;
+      }
+      .medal-btn:active { transform: scale(0.95); }
+      .medal-btn:disabled { opacity: 0.6; cursor: default; }
+      .medal-btn .label {
+        font-family: var(--font-serif-jp);
+        font-size: 1.125rem;
+        line-height: 1.6;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-align: center;
+        white-space: pre-line;
+      }
+      .count { margin-top: 1rem; font-size: 0.75rem; color: var(--dim); }
+
+      /* ---------- FX ---------- */
+      .fx { pointer-events: none; position: absolute; inset: 0; overflow: visible; }
+      .sparkle {
+        position: absolute;
+        color: var(--gold-bright);
+        opacity: 0;
+        animation: sparkle-pop 0.9s ease-out both;
+        text-shadow: 0 0 8px rgba(217, 169, 44, 0.55);
+      }
+      .confetti-piece {
+        position: absolute;
+        top: -4px;
+        width: 7px; height: 11px;
+        opacity: 0;
+        animation: confetti-fall 1.5s ease-in both;
+      }
+
+      /* ---------- Animations ---------- */
+      @keyframes slot-blur { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+      .slot-spinning { animation: slot-blur 0.12s linear infinite; }
+      @keyframes result-in {
+        0% { opacity: 0; transform: scale(0.82) translateY(10px); }
+        60% { opacity: 1; transform: scale(1.04) translateY(0); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      .result-in { animation: result-in 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+      @keyframes sparkle-pop {
+        0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+        45% { opacity: 1; transform: scale(1.25) rotate(40deg); }
+        100% { opacity: 0; transform: scale(0.7) rotate(80deg) translateY(-14px); }
+      }
+      @keyframes ring-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes confetti-fall {
+        0% { opacity: 0; transform: translateY(-6px) rotate(0deg); }
+        15% { opacity: 1; }
+        100% { opacity: 0; transform: translateY(120px) rotate(340deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .slot-spinning, .result-in, .sparkle, .spin-ring, .confetti-piece { animation: none; }
+        .sparkle, .confetti-piece { display: none; }
+      }
+
+      /* ---------- Footer ---------- */
+      footer { margin-top: 3rem; border-top: 1px solid var(--border); padding: 1.25rem 0 0.5rem; }
+      footer p { margin: 0; font-size: 0.75rem; line-height: 1.75; color: var(--dim); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="ornament" aria-hidden="true">
+          <span class="line w14"></span>
+          <span class="s">◆</span>
+          <span class="l">✦</span>
+          <span class="s">◆</span>
+          <span class="line w14"></span>
+        </div>
+        <h1 class="title">一期一会</h1>
+        <p class="lead">
+          回すたび、出会いはひとつだけ。<br />
+          全50点の中から、今のあなたへの一品を引きます。
+        </p>
+        <div class="ornament" style="margin-top:1rem" aria-hidden="true">
+          <span class="line w24"></span>
+          <span class="xs">◆</span>
+          <span class="line w24"></span>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="ルーレット">
+        <div id="fxHost"></div>
+        <div class="card">
+          <div class="display">
+            <div id="displayInner"></div>
+          </div>
+          <div id="resultActions"></div>
+        </div>
+
+        <div class="medal-wrap">
+          <div class="medal-stage">
+            <div class="spin-ring" aria-hidden="true"></div>
+            <div class="inner-ring" aria-hidden="true"></div>
+            <button type="button" id="spinBtn" class="medal-btn" aria-label="ルーレットを回す">
+              <span class="label" id="spinLabel">ルーレット
+を回す</span>
+            </button>
+          </div>
+          <p class="count" id="spinCount" hidden></p>
+        </div>
+      </section>
+
+      <footer>
+        <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。「Amazonで見る」ボタンからAmazon.co.jpに移動し、商品を購入された場合、当サイトに紹介料が支払われることがあります。商品の価格・在庫・詳細はリンク先のAmazon.co.jp商品ページでご確認ください。</p>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+
+      var TAG = "red06c-22";
+      function productUrl(asin) {
+        return "https://www.amazon.co.jp/dp/" + asin + "?tag=" + TAG;
+      }
+
+      var PRODUCTS = [
+        // スキンケア (14)
+        { name: "ナチュリエ ハトムギ化粧水（スキンコンディショナーR）500ml", category: "スキンケア", asin: "B0BL33S71B", imageUrl: "https://m.media-amazon.com/images/I/71g-cGIqnrL._AC_SY879_.jpg", description: "さっぱりしたテクスチャーの大容量化粧水で、顔にもボディにもたっぷり使える一本。" },
+        { name: "メラノCC 薬用しみ集中対策プレミアム美容液 20ml", category: "スキンケア", asin: "B08WMJB5WV", imageUrl: "https://m.media-amazon.com/images/I/61a-fSqVLWL._AC_SY879_.jpg", description: "洗顔後の肌に数滴なじませる、スポイトタイプのチューブ入り美容液。" },
+        { name: "肌ラボ 極潤ヒアルロン化粧水 大容量ポンプタイプ 400ml（極潤サシェット付）", category: "スキンケア", asin: "B08B96FV6H", imageUrl: "https://m.media-amazon.com/images/I/51jqKxDdFlL._AC_SY879_.jpg", description: "とろみのあるテクスチャーで、ポンプ式だから毎日のケアに使いやすい大容量タイプ。" },
+        { name: "ANUA ドクダミ77スージングトナー 250ml", category: "スキンケア", asin: "B0BK87QVSX", imageUrl: "https://m.media-amazon.com/images/I/41aPUXOv35L._AC_SX679_.jpg", description: "みずみずしい使い心地の化粧水で、コットンパックにも使いやすい容量。" },
+        { name: "アテニア スキンクリア クレンズオイル アロマタイプ 175ml", category: "スキンケア", asin: "B0CJXS8CB2", imageUrl: "https://m.media-amazon.com/images/I/41QwW36fXWL._AC_SY879_.jpg", description: "アロマの香りが広がるオイルクレンジングで、夜のメイク落としの時間に。" },
+        { name: "VT COSMETICS CICA デイリースージングマスク", category: "スキンケア", asin: "B083X5R6VR", imageUrl: "https://m.media-amazon.com/images/I/51kN1876g9L._AC_SX679_.jpg", description: "毎日のスキンケアに取り入れやすい、箱入りシートマスク。" },
+        { name: "キュレル ディープモイスチャースプレー 250g＋60g 2個アソート（オンライン限定）", category: "スキンケア", asin: "B09YY6NZ7N", imageUrl: "https://m.media-amazon.com/images/I/71fXCsnNuoL._AC_SX679_.jpg", description: "顔にも体にも使えるミストタイプで、お風呂上がりや乾燥が気になる場面に。" },
+        { name: "ルルルンプレシャス WHITE（光彩スイッチ）32枚入", category: "スキンケア", asin: "B0FS14BDTY", imageUrl: "https://m.media-amazon.com/images/I/51UHqfxVSQL._AC_SY300_SX300_QL70_ML2_.jpg", description: "大容量32枚入りのフェイスマスクで、毎日のパック習慣に。" },
+        { name: "ファンケル マイルドクレンジングオイル 120mL", category: "スキンケア", asin: "B09J53Y5BT", imageUrl: "https://m.media-amazon.com/images/I/41OalqDdH6L._AC_SX679_.jpg", description: "なめらかなオイルがメイクになじむ、定番のクレンジングオイル。" },
+        { name: "ビオレ おうちdeエステ 洗顔ジェル なめらか 240g（リラックスアロマの香り）", category: "スキンケア", asin: "B07XSWXJX2", imageUrl: "https://m.media-amazon.com/images/I/51ixMa0TKOL._AC_SX679_.jpg", description: "ジェルを肌の上でマッサージするようになじませる洗顔料で、アロマの香り付き。" },
+        { name: "ラ ロッシュ ポゼ UVイデア XL プロテクショントーンアップ ローズ＋ 30ml", category: "スキンケア", asin: "B0DSPT68YH", imageUrl: "https://m.media-amazon.com/images/I/61M79lnExyL._AC_SX679_.jpg", description: "ローズ色のクリームで、化粧下地としても使える日焼け止め乳液。" },
+        { name: "メラノCC ディープクリア酵素洗顔 130g", category: "スキンケア", asin: "B09PY4134Y", imageUrl: "https://m.media-amazon.com/images/I/51d1ZSyGGFL._AC_SX679_.jpg", description: "毎日の洗顔に使えるチューブタイプの酵素洗顔料。" },
+        { name: "ケアセラ APフェイス＆ボディ乳液 大容量本体 400ml", category: "スキンケア", asin: "B0CC5JWFMK", imageUrl: "https://m.media-amazon.com/images/I/71YfRFWMf9L._AC_SX679_.jpg", description: "顔と体の両方に使えるポンプ式乳液で、家族でシェアしやすい大容量。" },
+        { name: "ダルバ ホワイトトリュフ ファースト スプレーセラム 100ml", category: "スキンケア", asin: "B0BFQ9RD5B", imageUrl: "https://m.media-amazon.com/images/I/61hRZTsaL0L._AC_SX679_.jpg", description: "オイルとセラムの二層を振って使うミストタイプで、洗顔後やメイクの上からも。" },
+        // コスメ (6)
+        { name: "KATE リップモンスター 03 陽炎", category: "コスメ", asin: "B08YKCZ6Y1", imageUrl: "https://m.media-amazon.com/images/I/51pz5Ubho5L._AC_SX679_.jpg", description: "落ち着いた色味のリップスティックで、毎日のメイクに合わせやすい一本。" },
+        { name: "キャンメイク クリーミータッチライナー 02 ミディアムブラウン 0.08g", category: "コスメ", asin: "B07B456KKP", imageUrl: "https://m.media-amazon.com/images/I/51EMdK3JhrL._AC_SY879_.jpg", description: "細く描けるジェルタイプのアイライナーで、ブラウンの柔らかい色味。" },
+        { name: "セザンヌ 超細芯アイブロウ 03 ナチュラルブラウン 0.02g", category: "コスメ", asin: "B079TMJ5XV", imageUrl: "https://m.media-amazon.com/images/I/41U9DJIP35L._AC_SX679_.jpg", description: "超細芯で一本ずつ描き足せる繰り出し式アイブロウペンシル。" },
+        { name: "イニスフリー ノーセバム ミネラルパウダー 5g", category: "コスメ", asin: "B0C851WQFJ", imageUrl: "https://m.media-amazon.com/images/I/51BjVocCkPL._AC_SX679_.jpg", description: "サラサラな仕上がりのルースパウダーで、メイクの仕上げやお直しに。" },
+        { name: "コーセー メイクキープミスト EX＋ 80ml", category: "コスメ", asin: "B0CPDS4JNL", imageUrl: "https://m.media-amazon.com/images/I/61uNFBSCh5L._AC_SY879_.jpg", description: "メイクの最後に吹きかけるミストタイプのフィニッシュスプレー。" },
+        { name: "ニベア ディープモイスチャーリップ 無香料 3本パック", category: "コスメ", asin: "B09F9WGBX4", imageUrl: "https://m.media-amazon.com/images/I/71-Nf8lQ-TL._AC_SX679_.jpg", description: "無香料のリップクリーム3本セットで、ポーチやデスクなど置き場所ごとに。" },
+        // ヘアケア (4)
+        { name: "オルビス エッセンスインヘアミルク（洗い流さないトリートメント／無香料）", category: "ヘアケア", asin: "B06X17VVNQ", imageUrl: "https://m.media-amazon.com/images/I/611K8qd+sjL._AC_SY879_.jpg", description: "ミルクタイプのアウトバストリートメントで、ドライヤー前の濡れた髪に。" },
+        { name: "ジアンサー シーズナルケア SS スーパーラメラシャンプー ポンプ 400ml（ジャスミン＆マンダリンオレンジの香り）", category: "ヘアケア", asin: "B0GMD8VDW6", imageUrl: "https://m.media-amazon.com/images/I/61EzGgjGf9L._AC_SY300_SX300_QL70_ML2_.jpg", description: "ジャスミンと柑橘の香りが広がるポンプ式シャンプー。" },
+        { name: "メリット シャンプー つめかえ用 1800ml", category: "ヘアケア", asin: "B0DXN8DYPB", imageUrl: "https://m.media-amazon.com/images/I/71tHo1oiHzL._AC_SX679_.jpg", description: "詰め替え回数を減らせる大容量パックで、家族で使うバスルームに。" },
+        { name: "LUX スーパーリッチシャイン ダメージリペア シャンプー 詰め替え 大容量 1690g", category: "ヘアケア", asin: "B0FKS6PXSM", imageUrl: "https://m.media-amazon.com/images/I/61xbzLybf7L._AC_SX679_.jpg", description: "たっぷり入った詰め替えシャンプーで、毎日のバスタイムのストックに。" },
+        // 美容家電 (4)
+        { name: "パナソニック ヘアドライヤー ナノケア EH-NA0J-A（ディープネイビー）", category: "美容家電", asin: "B0B72L6K9P", description: "大風量タイプのドライヤーで、毎日のドライ時間を短くしたい人に。" },
+        { name: "SALONIA ストレートアイロン 24mm ブラック SL-004SAB", category: "美容家電", asin: "B0CPYKGKBH", imageUrl: "https://m.media-amazon.com/images/I/51MKe3VLkPL._AC_SY300_SX300_QL70_ML2_.jpg", description: "24mmプレートのストレートアイロンで、朝のスタイリングや旅行の持ち運びに。" },
+        { name: "ブラウン 電動歯ブラシ オーラルB iO6 ブラックラバ（ジェントルケアブラシ2本付きセット）", category: "美容家電", asin: "B0BZBF6MRJ", imageUrl: "https://m.media-amazon.com/images/I/71D2XUNmHuL._AC_SY300_SX300_QL70_ML2_.jpg", description: "替えブラシ付きの充電式電動歯ブラシで、毎日の歯みがきに。" },
+        { name: "medicube AGE-R ブースタープロ ピンク 155g", category: "美容家電", asin: "B0DNMWWX16", imageUrl: "https://m.media-amazon.com/images/I/71+8iR3FPLL._AC_SX679_.jpg", description: "スキンケアのなじませステップに使う、手のひらサイズの美顔器。" },
+        // ガジェット (8)
+        { name: "Anker Nano II 65W（USB-C急速充電器）", category: "ガジェット", asin: "B08X11GD52", imageUrl: "https://m.media-amazon.com/images/I/51p3xiAi7KL._AC_SY879_.jpg", description: "小型のUSB-C充電器で、ノートPCからスマホまで一台でまかなえるデスク周りに。" },
+        { name: "Anker Charger (20W, 2-Port) USB-Cケーブル付き", category: "ガジェット", asin: "B0CL8S8CS5", imageUrl: "https://m.media-amazon.com/images/I/41HcsraSzsL._AC_SY879_.jpg", description: "2ポート仕様のコンパクト充電器で、ケーブル付きの旅行用セットに。" },
+        { name: "Anker Nano Power Bank (22.5W, Built-In USB-C Connector) 5000mAh", category: "ガジェット", asin: "B0CCJFY2V4", imageUrl: "https://m.media-amazon.com/images/I/41mOOR0wlUL._AC_SY741_.jpg", description: "コネクタ一体型の小型モバイルバッテリーで、ケーブルなしで持ち歩ける。" },
+        { name: "Anker Power Bank (25000mAh, Built-In & 巻取り式USB-Cケーブル)", category: "ガジェット", asin: "B0DT4RGDSJ", imageUrl: "https://m.media-amazon.com/images/I/61QMal+b+SL._AC_SY300_SX300_QL70_ML2_.jpg", description: "大容量タイプのモバイルバッテリーで、長距離移動や出張のお供に。" },
+        { name: "Anker Nano Car Charger (75W, 巻取り式USB-Cケーブル)", category: "ガジェット", asin: "B0DJXLJ7QC", imageUrl: "https://m.media-amazon.com/images/I/518tPAWDCZL._AC_SY879_.jpg", description: "巻取り式ケーブル付きのカーチャージャーで、ドライブ中の充電に。" },
+        { name: "Anker Soundcore P40i（オフホワイト）", category: "ガジェット", asin: "B0CP4RHK7X", imageUrl: "https://m.media-amazon.com/images/I/61pM3SGOAHL._AC_SX679_.jpg", description: "ケース付きの完全ワイヤレスイヤホンで、通勤や移動時間のリスニングに。" },
+        { name: "Anker Soundcore Liberty 4（クラウドホワイト）", category: "ガジェット", asin: "B0BB1VRL4Y", imageUrl: "https://m.media-amazon.com/images/I/5101gnQ2SOL._AC_SY300_SX300_QL70_ML2_.jpg", description: "スティック型ケースの完全ワイヤレスイヤホンで、音楽も通話も一台で。" },
+        { name: "Amazon Fire TV Stick 4K Max", category: "ガジェット", asin: "B0BW37QY2V", imageUrl: "https://m.media-amazon.com/images/I/61dPQpIF4+L._AC_SY300_SX300_QL70_ML2_.jpg", description: "テレビのHDMIに挿すスティック型デバイスで、リビングでの動画視聴に。" },
+        // 日用品 (7)
+        { name: "キレイキレイ 薬用泡ハンドソープ シトラスフルーティの香り 詰め替え 大容量 1760ml", category: "日用品", asin: "B0C1G32J1F", imageUrl: "https://m.media-amazon.com/images/I/710WR7F7NNL._AC_SX679_.jpg", description: "泡で出るタイプの詰め替えハンドソープで、洗面所のストックに。" },
+        { name: "アタックZERO ドラム式専用 詰め替え 2100g", category: "日用品", asin: "B0CWLBNBQQ", imageUrl: "https://m.media-amazon.com/images/I/813vdfDgE2L._AC_SX679_.jpg", description: "リーフィブリーズの香りの液体洗濯洗剤で、大容量の詰め替えパック。" },
+        { name: "スコッティ ティシュー 400枚（200組）5箱パック", category: "日用品", asin: "B0GBSV24JY", description: "200組入りのボックスティッシュ5箱セットで、リビングや寝室の常備に。" },
+        { name: "クイックルワイパー 本体", category: "日用品", asin: "B005AILJ3O", imageUrl: "https://m.media-amazon.com/images/I/71OAPge2gfL._AC_SX679_.jpg", description: "シートを付け替えて使うフロアワイパー本体で、立ったままの床掃除に。" },
+        { name: "サランラップ 30cm×50m 3本パック おまけ付き", category: "日用品", asin: "B079MPTZWM", imageUrl: "https://m.media-amazon.com/images/I/71Hp2OXAjTL._AC_SX679_.jpg", description: "30cm幅の食品用ラップ3本セットで、作り置きや冷凍保存のキッチン常備品に。" },
+        { name: "ドーバー パストリーゼ77 スプレーヘッド付 500ml", category: "日用品", asin: "B005KO8G4S", imageUrl: "https://m.media-amazon.com/images/I/417CWt+PVCL._AC_.jpg", description: "アルコール77%のスプレーで、キッチン周りや調理器具のお手入れに。" },
+        { name: "アリエール ジェルボール プロ 部屋干し＆スポーツ 詰め替え 31個", category: "日用品", asin: "B0DRCL32GT", imageUrl: "https://m.media-amazon.com/images/I/81LHf23xHRL._AC_SX679_.jpg", description: "洗濯槽にポンと入れるボール型洗剤で、計量いらずの洗濯に。" },
+        // 食品・飲料 (7)
+        { name: "サントリー 天然水 ラベルレス 2L×9本 南アルプス", category: "食品・飲料", asin: "B09G9YRX1P", description: "軟水のミネラルウォーター2L×9本セットで、日常の水分補給や備蓄に。" },
+        { name: "伊藤園 RROボックス おーいお茶 緑茶 2L×9本", category: "食品・飲料", asin: "B07MH16TCQ", description: "国産茶葉使用の無糖緑茶2L×9本セットで、食事のお供や常備ストックに。" },
+        { name: "コカ・コーラ ラベルレス 500mlPET×24本", category: "食品・飲料", asin: "B0F1XHP5CD", description: "ラベルなしで分別が楽な500mlペットボトル24本ケース。" },
+        { name: "ネスカフェ ゴールドブレンド エコ＆システムパック 95g×2本（詰め替え用）", category: "食品・飲料", asin: "B09YR6J6DR", description: "マイルドな味わいのレギュラーソリュブルコーヒー詰め替え2本セット。" },
+        { name: "UCC 職人の珈琲 ドリップコーヒー まろやか味のマイルドブレンド 100杯", category: "食品・飲料", asin: "B01CJ2X59O", description: "1杯ずつ淹れるドリップバッグ100杯分で、自宅やオフィスのコーヒータイムに。" },
+        { name: "ザバス（SAVAS）ホエイプロテイン100 リッチショコラ味 1kg 明治", category: "食品・飲料", asin: "B0B9G4QR1M", description: "ココアのような風味の粉末プロテイン1kgで、トレーニング後のドリンクに。" },
+        { name: "カルビー じゃがりこサラダ Lサイズ 68g×12個", category: "食品・飲料", asin: "B0BCJWWFWC", description: "カリッとした食感のスティック型スナック12個セットで、おやつやおつまみに。" }
+      ];
+
+      var SPARKS = [
+        { left: "6%", top: "10%", size: 22, delay: "0s", char: "✦" },
+        { left: "88%", top: "8%", size: 18, delay: "0.12s", char: "✦" },
+        { left: "14%", top: "64%", size: 15, delay: "0.22s", char: "✧" },
+        { left: "82%", top: "58%", size: 24, delay: "0.05s", char: "✦" },
+        { left: "50%", top: "2%", size: 16, delay: "0.3s", char: "✧" },
+        { left: "70%", top: "82%", size: 14, delay: "0.38s", char: "✦" },
+        { left: "28%", top: "86%", size: 17, delay: "0.18s", char: "✧" }
+      ];
+      var CONFETTI_COLORS = ["#c73e1d", "#ecc96f", "#d9a92c", "#7a9b76", "#b56a4c"];
+
+      var displayInner = document.getElementById("displayInner");
+      var resultActions = document.getElementById("resultActions");
+      var fxHost = document.getElementById("fxHost");
+      var spinBtn = document.getElementById("spinBtn");
+      var spinLabel = document.getElementById("spinLabel");
+      var spinCountEl = document.getElementById("spinCount");
+
+      var spinning = false;
+      var result = null;
+      var displayIndex = 0;
+      var spinCount = 0;
+      var timer = null;
+
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function catClass(cat) {
+        return "cat-" + cat.replace("・", "");
+      }
+
+      function renderDisplay() {
+        var p = result || PRODUCTS[displayIndex % PRODUCTS.length];
+        if (!p) return;
+        var html = "";
+        html += '<span class="chip ' + catClass(p.category) + '">' + esc(p.category) + "</span>";
+        if (!spinning && result && p.imageUrl) {
+          html += '<a class="photo-link" href="' + productUrl(p.asin) + '" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="' + esc(p.name) + 'をAmazonで見る">';
+          html += '<img id="resultImg" src="' + p.imageUrl + '" alt="' + esc(p.name) + '" loading="lazy" />';
+          html += "</a>";
+        }
+        html += '<p class="pname">' + esc(p.name) + "</p>";
+        if (!spinning && result) {
+          html += '<div class="divider" aria-hidden="true"><span class="line"></span><span class="dot">◆</span><span class="line"></span></div>';
+          html += '<p class="pdesc">' + esc(p.description) + "</p>";
+        } else {
+          html += '<p class="hint">' + (spinning ? "…" : "ボタンを押して、今日の一品と出会いましょう") + "</p>";
+        }
+        displayInner.className = spinning ? "slot-spinning" : (result ? "result-in" : "");
+        displayInner.innerHTML = html;
+
+        var img = document.getElementById("resultImg");
+        if (img) {
+          img.addEventListener("error", function () {
+            var link = img.closest(".photo-link");
+            if (link) link.remove();
+          });
+        }
+
+        if (!spinning && result) {
+          resultActions.innerHTML =
+            '<div class="result-actions">' +
+            '<a class="amazon-btn" href="' + productUrl(result.asin) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Amazonで見る ✦</a>' +
+            '<p class="note">価格・在庫はAmazonの商品ページでご確認ください</p>' +
+            "</div>";
+        } else {
+          resultActions.innerHTML = "";
+        }
+      }
+
+      function showCelebration() {
+        var html = '<div class="fx" aria-hidden="true">';
+        SPARKS.forEach(function (s) {
+          html += '<span class="sparkle" style="left:' + s.left + ";top:" + s.top + ";font-size:" + s.size + "px;animation-delay:" + s.delay + '">' + s.char + "</span>";
+        });
+        for (var i = 0; i < 16; i++) {
+          var left = 4 + ((i * 61) % 92);
+          var delay = (i % 8) * 0.07;
+          var radius = i % 3 === 0 ? "50%" : "1px";
+          html += '<span class="confetti-piece" style="left:' + left + "%;background-color:" + CONFETTI_COLORS[i % CONFETTI_COLORS.length] + ";animation-delay:" + delay + "s;border-radius:" + radius + '"></span>';
+        }
+        html += "</div>";
+        fxHost.innerHTML = html;
+        setTimeout(function () { fxHost.innerHTML = ""; }, 2200);
+      }
+
+      function finishSpin(targetProduct) {
+        result = targetProduct;
+        spinning = false;
+        spinBtn.disabled = false;
+        spinLabel.textContent = "もう一度\n回す";
+        spinBtn.setAttribute("aria-label", "もう一度ルーレットを回す");
+        renderDisplay();
+        showCelebration();
+        if (spinCount > 0) {
+          spinCountEl.hidden = false;
+          spinCountEl.textContent = spinCount + "回目の出会いでした";
+        }
+      }
+
+      function spin() {
+        if (spinning || PRODUCTS.length === 0) return;
+        var target = Math.floor(Math.random() * PRODUCTS.length);
+        var targetProduct = PRODUCTS[target];
+        result = null;
+        spinning = true;
+        spinCount += 1;
+        spinBtn.disabled = true;
+        spinLabel.textContent = "回転中…";
+        fxHost.innerHTML = "";
+        renderDisplay();
+
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) {
+          timer = setTimeout(function () {
+            displayIndex = target;
+            finishSpin(targetProduct);
+          }, 350);
+          return;
+        }
+
+        var totalSteps = 24;
+        var step = 0;
+        function tick() {
+          step += 1;
+          displayIndex = Math.floor(Math.random() * PRODUCTS.length);
+          if (step >= totalSteps) {
+            displayIndex = target;
+            finishSpin(targetProduct);
+            return;
+          }
+          renderDisplay();
+          var progress = step / totalSteps;
+          var delay = 45 + progress * progress * 260;
+          timer = setTimeout(tick, delay);
+        }
+        timer = setTimeout(tick, 45);
+      }
+
+      spinBtn.addEventListener("click", spin);
+      renderDisplay();
+    </script>
+  </body>
+</html>
