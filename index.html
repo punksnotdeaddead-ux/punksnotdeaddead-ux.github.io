@@ -308,7 +308,7 @@
       }
 
       var PRODUCTS = [
-        // スキンケア (14)
+        // スキンケア (19)
         { name: "ナチュリエ ハトムギ化粧水（スキンコンディショナーR）500ml", category: "スキンケア", asin: "B0BL33S71B", imageUrl: "https://m.media-amazon.com/images/I/71g-cGIqnrL._AC_SY879_.jpg", description: "さっぱりしたテクスチャーの大容量化粧水で、顔にもボディにもたっぷり使える一本。" },
         { name: "メラノCC 薬用しみ集中対策プレミアム美容液 20ml", category: "スキンケア", asin: "B08WMJB5WV", imageUrl: "https://m.media-amazon.com/images/I/61a-fSqVLWL._AC_SY879_.jpg", description: "洗顔後の肌に数滴なじませる、スポイトタイプのチューブ入り美容液。" },
         { name: "肌ラボ 極潤ヒアルロン化粧水 大容量ポンプタイプ 400ml（極潤サシェット付）", category: "スキンケア", asin: "B08B96FV6H", imageUrl: "https://m.media-amazon.com/images/I/51jqKxDdFlL._AC_SY879_.jpg", description: "とろみのあるテクスチャーで、ポンプ式だから毎日のケアに使いやすい大容量タイプ。" },
@@ -323,24 +323,38 @@
         { name: "メラノCC ディープクリア酵素洗顔 130g", category: "スキンケア", asin: "B09PY4134Y", imageUrl: "https://m.media-amazon.com/images/I/51d1ZSyGGFL._AC_SX679_.jpg", description: "毎日の洗顔に使えるチューブタイプの酵素洗顔料。" },
         { name: "ケアセラ APフェイス＆ボディ乳液 大容量本体 400ml", category: "スキンケア", asin: "B0CC5JWFMK", imageUrl: "https://m.media-amazon.com/images/I/71YfRFWMf9L._AC_SX679_.jpg", description: "顔と体の両方に使えるポンプ式乳液で、家族でシェアしやすい大容量。" },
         { name: "ダルバ ホワイトトリュフ ファースト スプレーセラム 100ml", category: "スキンケア", asin: "B0BFQ9RD5B", imageUrl: "https://m.media-amazon.com/images/I/61hRZTsaL0L._AC_SX679_.jpg", description: "オイルとセラムの二層を振って使うミストタイプで、洗顔後やメイクの上からも。" },
-        // コスメ (6)
+        { name: "ミノン アミノモイスト モイストチャージ ローション I しっとりタイプ 150mL", category: "スキンケア", asin: "B00SAS18AU", description: "しっとりタイプの化粧水で、洗顔後のファーストステップに。" },
+        { name: "ビオレUV アクアリッチ ウォータリーエッセンス", category: "スキンケア", asin: "B0DS7WX8QS", description: "みずみずしいジェル状の日焼け止めで、顔にも体にも伸ばしやすい一本。" },
+        { name: "イハダ 薬用バーム 本体 20g", category: "スキンケア", asin: "B0CW1HND2D", description: "無香料のバームタイプで、乾燥が気になる部分の保湿ケアに。" },
+        { name: "キュレル 化粧水 III（とてもしっとり）150ml", category: "スキンケア", asin: "B001JF7Z2Q", description: "しっとりした使い心地の化粧水で、毎日のスキンケアの基本に。" },
+        { name: "無印良品 化粧水 敏感肌用 高保湿（大容量）400mL", category: "スキンケア", asin: "B079R21K9J", description: "敏感肌用シリーズの大容量化粧水で、顔にも体にもたっぷり使える。" },
+        // コスメ (11)
         { name: "KATE リップモンスター 03 陽炎", category: "コスメ", asin: "B08YKCZ6Y1", imageUrl: "https://m.media-amazon.com/images/I/51pz5Ubho5L._AC_SX679_.jpg", description: "落ち着いた色味のリップスティックで、毎日のメイクに合わせやすい一本。" },
         { name: "キャンメイク クリーミータッチライナー 02 ミディアムブラウン 0.08g", category: "コスメ", asin: "B07B456KKP", imageUrl: "https://m.media-amazon.com/images/I/51EMdK3JhrL._AC_SY879_.jpg", description: "細く描けるジェルタイプのアイライナーで、ブラウンの柔らかい色味。" },
         { name: "セザンヌ 超細芯アイブロウ 03 ナチュラルブラウン 0.02g", category: "コスメ", asin: "B079TMJ5XV", imageUrl: "https://m.media-amazon.com/images/I/41U9DJIP35L._AC_SX679_.jpg", description: "超細芯で一本ずつ描き足せる繰り出し式アイブロウペンシル。" },
         { name: "イニスフリー ノーセバム ミネラルパウダー 5g", category: "コスメ", asin: "B0C851WQFJ", imageUrl: "https://m.media-amazon.com/images/I/51BjVocCkPL._AC_SX679_.jpg", description: "サラサラな仕上がりのルースパウダーで、メイクの仕上げやお直しに。" },
         { name: "コーセー メイクキープミスト EX＋ 80ml", category: "コスメ", asin: "B0CPDS4JNL", imageUrl: "https://m.media-amazon.com/images/I/61uNFBSCh5L._AC_SY879_.jpg", description: "メイクの最後に吹きかけるミストタイプのフィニッシュスプレー。" },
         { name: "ニベア ディープモイスチャーリップ 無香料 3本パック", category: "コスメ", asin: "B09F9WGBX4", imageUrl: "https://m.media-amazon.com/images/I/71-Nf8lQ-TL._AC_SX679_.jpg", description: "無香料のリップクリーム3本セットで、ポーチやデスクなど置き場所ごとに。" },
-        // ヘアケア (4)
+        { name: "キャンメイク クイックラッシュカーラー BK ブラック", category: "コスメ", asin: "B00AIHK1TU", description: "まつげをカールしたままキープするマスカラ下地で、トップコートとしても。" },
+        { name: "ヒロインメイク スムースリキッドアイライナー スーパーキープ 01 漆黒ブラック", category: "コスメ", asin: "B00RWME3MU", description: "極細筆の液体アイライナーで、目元をくっきり描きたい日に。" },
+        { name: "メイベリン フィットミー リキッド ファンデーション R", category: "コスメ", asin: "B087XG6WWX", description: "肌になじみやすいリキッドタイプのファンデーションで、毎日のベースメイクに。" },
+        { name: "KATE デザイニングアイブロウ3D EX-4 ライトブラウン系", category: "コスメ", asin: "B06ZZWYPXP", description: "パウダーとペンシルが一体になったアイブロウパレットで、立体感のある眉に。" },
+        { name: "キャンメイク マシュマロフィニッシュパウダー MO マットオークル 10g", category: "コスメ", asin: "B005MVFRXM", description: "ふんわりした仕上がりのフェイスパウダーで、メイクの仕上げやお直しに。" },
+        // ヘアケア (7)
         { name: "オルビス エッセンスインヘアミルク（洗い流さないトリートメント／無香料）", category: "ヘアケア", asin: "B06X17VVNQ", imageUrl: "https://m.media-amazon.com/images/I/611K8qd+sjL._AC_SY879_.jpg", description: "ミルクタイプのアウトバストリートメントで、ドライヤー前の濡れた髪に。" },
         { name: "ジアンサー シーズナルケア SS スーパーラメラシャンプー ポンプ 400ml（ジャスミン＆マンダリンオレンジの香り）", category: "ヘアケア", asin: "B0GMD8VDW6", imageUrl: "https://m.media-amazon.com/images/I/61EzGgjGf9L._AC_SY300_SX300_QL70_ML2_.jpg", description: "ジャスミンと柑橘の香りが広がるポンプ式シャンプー。" },
         { name: "メリット シャンプー つめかえ用 1800ml", category: "ヘアケア", asin: "B0DXN8DYPB", imageUrl: "https://m.media-amazon.com/images/I/71tHo1oiHzL._AC_SX679_.jpg", description: "詰め替え回数を減らせる大容量パックで、家族で使うバスルームに。" },
         { name: "LUX スーパーリッチシャイン ダメージリペア シャンプー 詰め替え 大容量 1690g", category: "ヘアケア", asin: "B0FKS6PXSM", imageUrl: "https://m.media-amazon.com/images/I/61xbzLybf7L._AC_SX679_.jpg", description: "たっぷり入った詰め替えシャンプーで、毎日のバスタイムのストックに。" },
-        // 美容家電 (4)
+        { name: "いち髪 THE PREMIUM エクストラダメージケアシャンプー（シルキースムース）ポンプ", category: "ヘアケア", asin: "B0DJF3D7VP", description: "さらりとした仕上がりのシャンプーで、毎日のバスタイムに。" },
+        { name: "&honey ディープモイスト シャンプー＆トリートメント ペアセット 440ml", category: "ヘアケア", asin: "B07FJLP4W4", description: "シャンプーとトリートメントのセットで、まとめ買いのタイミングに。" },
+        { name: "モロッカンオイル トリートメント ライト 100ml", category: "ヘアケア", asin: "B003AY949G", description: "軽い使い心地のヘアオイルで、ドライヤー前やスタイリングの仕上げに。" },
+        // 美容家電 (5)
         { name: "パナソニック ヘアドライヤー ナノケア EH-NA0J-A（ディープネイビー）", category: "美容家電", asin: "B0B72L6K9P", description: "大風量タイプのドライヤーで、毎日のドライ時間を短くしたい人に。" },
         { name: "SALONIA ストレートアイロン 24mm ブラック SL-004SAB", category: "美容家電", asin: "B0CPYKGKBH", imageUrl: "https://m.media-amazon.com/images/I/51MKe3VLkPL._AC_SY300_SX300_QL70_ML2_.jpg", description: "24mmプレートのストレートアイロンで、朝のスタイリングや旅行の持ち運びに。" },
         { name: "ブラウン 電動歯ブラシ オーラルB iO6 ブラックラバ（ジェントルケアブラシ2本付きセット）", category: "美容家電", asin: "B0BZBF6MRJ", imageUrl: "https://m.media-amazon.com/images/I/71D2XUNmHuL._AC_SY300_SX300_QL70_ML2_.jpg", description: "替えブラシ付きの充電式電動歯ブラシで、毎日の歯みがきに。" },
         { name: "medicube AGE-R ブースタープロ ピンク 155g", category: "美容家電", asin: "B0DNMWWX16", imageUrl: "https://m.media-amazon.com/images/I/71+8iR3FPLL._AC_SX679_.jpg", description: "スキンケアのなじませステップに使う、手のひらサイズの美顔器。" },
-        // ガジェット (8)
+        { name: "リファ ハートブラシ ローズゴールド", category: "美容家電", asin: "B09R3ZD3PS", description: "ハート型のヘアブラシで、髪をとかす時間も楽しみたい人に。" },
+        // ガジェット (12)
         { name: "Anker Nano II 65W（USB-C急速充電器）", category: "ガジェット", asin: "B08X11GD52", imageUrl: "https://m.media-amazon.com/images/I/51p3xiAi7KL._AC_SY879_.jpg", description: "小型のUSB-C充電器で、ノートPCからスマホまで一台でまかなえるデスク周りに。" },
         { name: "Anker Charger (20W, 2-Port) USB-Cケーブル付き", category: "ガジェット", asin: "B0CL8S8CS5", imageUrl: "https://m.media-amazon.com/images/I/41HcsraSzsL._AC_SY879_.jpg", description: "2ポート仕様のコンパクト充電器で、ケーブル付きの旅行用セットに。" },
         { name: "Anker Nano Power Bank (22.5W, Built-In USB-C Connector) 5000mAh", category: "ガジェット", asin: "B0CCJFY2V4", imageUrl: "https://m.media-amazon.com/images/I/41mOOR0wlUL._AC_SY741_.jpg", description: "コネクタ一体型の小型モバイルバッテリーで、ケーブルなしで持ち歩ける。" },
@@ -349,7 +363,11 @@
         { name: "Anker Soundcore P40i（オフホワイト）", category: "ガジェット", asin: "B0CP4RHK7X", imageUrl: "https://m.media-amazon.com/images/I/61pM3SGOAHL._AC_SX679_.jpg", description: "ケース付きの完全ワイヤレスイヤホンで、通勤や移動時間のリスニングに。" },
         { name: "Anker Soundcore Liberty 4（クラウドホワイト）", category: "ガジェット", asin: "B0BB1VRL4Y", imageUrl: "https://m.media-amazon.com/images/I/5101gnQ2SOL._AC_SY300_SX300_QL70_ML2_.jpg", description: "スティック型ケースの完全ワイヤレスイヤホンで、音楽も通話も一台で。" },
         { name: "Amazon Fire TV Stick 4K Max", category: "ガジェット", asin: "B0BW37QY2V", imageUrl: "https://m.media-amazon.com/images/I/61dPQpIF4+L._AC_SY300_SX300_QL70_ML2_.jpg", description: "テレビのHDMIに挿すスティック型デバイスで、リビングでの動画視聴に。" },
-        // 日用品 (7)
+        { name: "Amazon Echo Dot 第5世代（チャコール）", category: "ガジェット", asin: "B09B8SZLLG", description: "声で操作できるスマートスピーカーで、音楽やタイマー、天気の確認に。" },
+        { name: "Amazon Echo Pop", category: "ガジェット", asin: "B09ZX764ZL", description: "コンパクトなスマートスピーカーで、寝室やキッチンに置きやすいサイズ。" },
+        { name: "SwitchBot ハブ2", category: "ガジェット", asin: "B0BM8VS13P", description: "赤外線リモコン家電をまとめて操作できるスマートハブで、おうちのIoT化の入口に。" },
+        { name: "Amazon Fire TV Stick 第3世代", category: "ガジェット", asin: "B08C1LR9RC", description: "テレビのHDMIに挿すスティック型デバイスで、ストリーミング視聴を手軽に。" },
+        // 日用品 (9)
         { name: "キレイキレイ 薬用泡ハンドソープ シトラスフルーティの香り 詰め替え 大容量 1760ml", category: "日用品", asin: "B0C1G32J1F", imageUrl: "https://m.media-amazon.com/images/I/710WR7F7NNL._AC_SX679_.jpg", description: "泡で出るタイプの詰め替えハンドソープで、洗面所のストックに。" },
         { name: "アタックZERO ドラム式専用 詰め替え 2100g", category: "日用品", asin: "B0CWLBNBQQ", imageUrl: "https://m.media-amazon.com/images/I/813vdfDgE2L._AC_SX679_.jpg", description: "リーフィブリーズの香りの液体洗濯洗剤で、大容量の詰め替えパック。" },
         { name: "スコッティ ティシュー 400枚（200組）5箱パック", category: "日用品", asin: "B0GBSV24JY", description: "200組入りのボックスティッシュ5箱セットで、リビングや寝室の常備に。" },
@@ -357,14 +375,19 @@
         { name: "サランラップ 30cm×50m 3本パック おまけ付き", category: "日用品", asin: "B079MPTZWM", imageUrl: "https://m.media-amazon.com/images/I/71Hp2OXAjTL._AC_SX679_.jpg", description: "30cm幅の食品用ラップ3本セットで、作り置きや冷凍保存のキッチン常備品に。" },
         { name: "ドーバー パストリーゼ77 スプレーヘッド付 500ml", category: "日用品", asin: "B005KO8G4S", imageUrl: "https://m.media-amazon.com/images/I/417CWt+PVCL._AC_.jpg", description: "アルコール77%のスプレーで、キッチン周りや調理器具のお手入れに。" },
         { name: "アリエール ジェルボール プロ 部屋干し＆スポーツ 詰め替え 31個", category: "日用品", asin: "B0DRCL32GT", imageUrl: "https://m.media-amazon.com/images/I/81LHf23xHRL._AC_SX679_.jpg", description: "洗濯槽にポンと入れるボール型洗剤で、計量いらずの洗濯に。" },
-        // 食品・飲料 (7)
+        { name: "ボールド ジェルボール 4in1 プレミアムブロッサム 詰め替え 31個【Amazon.co.jp限定】", category: "日用品", asin: "B0DSJ59TC7", description: "香り付きのボール型洗濯洗剤で、計量いらずの洗濯に。" },
+        { name: "ワイドハイター EXパワー 本体", category: "日用品", asin: "B0C9465YD2", description: "酸素系漂白剤の本体ボトルで、洗濯時の漂白やニオイ対策に。" },
+        // 食品・飲料 (10)
         { name: "サントリー 天然水 ラベルレス 2L×9本 南アルプス", category: "食品・飲料", asin: "B09G9YRX1P", description: "軟水のミネラルウォーター2L×9本セットで、日常の水分補給や備蓄に。" },
         { name: "伊藤園 RROボックス おーいお茶 緑茶 2L×9本", category: "食品・飲料", asin: "B07MH16TCQ", description: "国産茶葉使用の無糖緑茶2L×9本セットで、食事のお供や常備ストックに。" },
         { name: "コカ・コーラ ラベルレス 500mlPET×24本", category: "食品・飲料", asin: "B0F1XHP5CD", description: "ラベルなしで分別が楽な500mlペットボトル24本ケース。" },
         { name: "ネスカフェ ゴールドブレンド エコ＆システムパック 95g×2本（詰め替え用）", category: "食品・飲料", asin: "B09YR6J6DR", description: "マイルドな味わいのレギュラーソリュブルコーヒー詰め替え2本セット。" },
         { name: "UCC 職人の珈琲 ドリップコーヒー まろやか味のマイルドブレンド 100杯", category: "食品・飲料", asin: "B01CJ2X59O", description: "1杯ずつ淹れるドリップバッグ100杯分で、自宅やオフィスのコーヒータイムに。" },
         { name: "ザバス（SAVAS）ホエイプロテイン100 リッチショコラ味 1kg 明治", category: "食品・飲料", asin: "B0B9G4QR1M", description: "ココアのような風味の粉末プロテイン1kgで、トレーニング後のドリンクに。" },
-        { name: "カルビー じゃがりこサラダ Lサイズ 68g×12個", category: "食品・飲料", asin: "B0BCJWWFWC", description: "カリッとした食感のスティック型スナック12個セットで、おやつやおつまみに。" }
+        { name: "カルビー じゃがりこサラダ Lサイズ 68g×12個", category: "食品・飲料", asin: "B0BCJWWFWC", description: "カリッとした食感のスティック型スナック12個セットで、おやつやおつまみに。" },
+        { name: "UCC BLACK 無糖 185g×30本", category: "食品・飲料", asin: "B001B83SEA", description: "無糖の缶コーヒー30本セットで、仕事中のドリンクストックに。" },
+        { name: "カゴメ 野菜生活100 オリジナル 200ml×24本", category: "食品・飲料", asin: "B000SLNNXW", description: "紙パックの野菜ジュース24本セットで、朝食や間食のお供に。" },
+        { name: "アサヒ スーパードライ 350ml×24本", category: "食品・飲料", asin: "B0029ZFYJQ", description: "辛口のビール350ml缶24本ケースで、冷蔵庫の常備や集まりの日に。" },
       ];
 
       var SPARKS = [
