@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ランダムチャット</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#0f1115;color:#e8eaf0;height:100dvh;display:flex;flex-direction:column}
+  .screen{display:none;flex:1;flex-direction:column;min-height:0}
+  .screen.active{display:flex}
+  /* entry */
+  #entry{align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+  .card{width:100%;max-width:400px;background:#1a1e27;border:1px solid #2a3040;border-radius:20px;padding:28px 24px}
+  h1{font-size:24px;margin:0 0 6px;text-align:center}
+  .sub{text-align:center;color:#9aa3b5;font-size:13px;margin-bottom:22px;line-height:1.6}
+  label{display:block;font-size:13px;color:#9aa3b5;margin:16px 0 8px}
+  input[type=date]{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1px solid #2a3040;background:#11141b;color:#e8eaf0;color-scheme:dark}
+  .gender{display:flex;gap:12px}
+  .gender button{flex:1;padding:16px;font-size:18px;border-radius:12px;border:2px solid #2a3040;background:#11141b;color:#e8eaf0;cursor:pointer}
+  .gender button.sel-m{border-color:#3b82f6;background:#16263f}
+  .gender button.sel-f{border-color:#ec4899;background:#3a1628}
+  #enterBtn{width:100%;margin-top:24px;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#2563eb;color:#fff;cursor:pointer}
+  #enterBtn:disabled{opacity:.4}
+  .err{color:#f87171;font-size:13px;text-align:center;min-height:18px;margin-top:10px}
+  .rules{font-size:12px;color:#9aa3b5;line-height:1.7;margin-top:18px;border-top:1px solid #2a3040;padding-top:14px}
+  /* waiting */
+  #waiting{align-items:center;justify-content:center;padding:24px;text-align:center}
+  .spinner{width:56px;height:56px;border:5px solid #2a3040;border-top-color:#2563eb;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:20px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ghost{background:none;border:1px solid #2a3040;color:#9aa3b5;padding:12px 28px;border-radius:12px;font-size:15px;cursor:pointer;margin-top:24px}
+  /* chat */
+  #chatHeader{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1a1e27;border-bottom:1px solid #2a3040}
+  #partnerInfo{flex:1;font-size:15px;font-weight:600}
+  #partnerInfo small{display:block;font-weight:400;color:#9aa3b5;font-size:12px}
+  .hbtn{border:0;border-radius:10px;padding:9px 12px;font-size:13px;cursor:pointer;background:#2a3040;color:#e8eaf0}
+  .hbtn.next{background:#2563eb;color:#fff;font-weight:700}
+  .hbtn.report{background:#3a1620;color:#f87171}
+  #msgs{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:78%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.5;word-break:break-word;white-space:pre-wrap}
+  .msg.me{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:4px}
+  .msg.them{align-self:flex-start;background:#232936;border-bottom-left-radius:4px}
+  .msg img{max-width:100%;border-radius:12px;display:block;cursor:pointer}
+  .msg img.blurred{filter:blur(24px)}
+  .sys{align-self:center;color:#9aa3b5;font-size:12px;text-align:center;padding:4px 10px}
+  #inputBar{display:flex;gap:8px;padding:10px;background:#1a1e27;border-top:1px solid #2a3040;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #textIn{flex:1;padding:12px 14px;font-size:16px;border-radius:24px;border:1px solid #2a3040;background:#11141b;color:#e8eaf0;min-width:0}
+  .ibtn{width:48px;height:48px;border-radius:50%;border:0;font-size:20px;cursor:pointer;background:#2a3040;color:#e8eaf0;flex:none}
+  #sendBtn{background:#2563eb;color:#fff;font-weight:700;font-size:15px;width:auto;padding:0 20px;border-radius:24px}
+  #sendBtn:disabled,.ibtn:disabled{opacity:.4}
+</style>
+</head>
+<body>
+
+<div id="entry" class="screen active">
+  <div class="card">
+    <h1>🎲 ランダムチャット</h1>
+    <div class="sub">異性と1対1でランダムに繋がります<br>登録不要・匿名</div>
+    <label>生年月日</label>
+    <input type="date" id="birth" max="">
+    <label>性別</label>
+    <div class="gender">
+      <button type="button" id="gM">♂ 男性</button>
+      <button type="button" id="gF">♀ 女性</button>
+    </div>
+    <button id="enterBtn" disabled>入室する</button>
+    <div class="err" id="err"></div>
+    <div class="rules">
+      ・18歳未満は利用できません<br>
+      ・男性は女性と、女性は男性とのみ繋がります<br>
+      ・個人情報（本名・住所・電話番号等）は送らないでください<br>
+      ・嫌な相手は「通報」で切断できます。画像はタップするまでぼかして表示されます
+    </div>
+  </div>
+</div>
+
+<div id="waiting" class="screen">
+  <div class="spinner"></div>
+  <div id="waitText" style="font-size:17px">相手を探しています…</div>
+  <div style="color:#9aa3b5;font-size:13px;margin-top:8px" id="waitSub"></div>
+  <button class="ghost" id="cancelBtn">キャンセル</button>
+</div>
+
+<div id="chat" class="screen">
+  <div id="chatHeader">
+    <div id="partnerInfo">相手<small></small></div>
+    <button class="hbtn report" id="reportBtn">通報</button>
+    <button class="hbtn next" id="nextBtn">次の人 ▶</button>
+    <button class="hbtn" id="leaveBtn">終了</button>
+  </div>
+  <div id="msgs"></div>
+  <div id="inputBar">
+    <button class="ibtn" id="imgBtn" title="画像を送る">📷</button>
+    <input type="file" id="fileIn" accept="image/*" hidden>
+    <input type="text" id="textIn" placeholder="メッセージ…" enterkeyhint="send" autocomplete="off">
+    <button class="ibtn" id="sendBtn">送信</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+(function(){
+"use strict";
+var NS = "yana-randchat-v1";
+var BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+var $ = function(id){ return document.getElementById(id); };
+var myId = Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+var myGender = null, myAge = null;
+var client = null, state = "entry"; // entry | waiting | inviting | chat
+var roomId = null, partner = null, heartbeat = null, inviteTimer = null;
+var cooldown = {}; // id -> until timestamp
+var imgChunks = {}; // msgId -> {parts:[], total, from}
+var brokerIdx = 0, reconnects = 0;
+
+$("birth").max = new Date().toISOString().slice(0,10);
+// restore previous input
+try{
+  var saved = JSON.parse(localStorage.getItem("randchat-profile") || "null");
+  if(saved){ $("birth").value = saved.birth || ""; if(saved.gender) selectGender(saved.gender); }
+}catch(e){}
+
+function calcAge(b){
+  var d = new Date(b), now = new Date();
+  var a = now.getFullYear() - d.getFullYear();
+  var m = now.getMonth() - d.getMonth();
+  if(m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
+  return a;
+}
+function ageLabel(a){ return a >= 60 ? "60代以上" : Math.floor(a/10)*10 + "代"; }
+function selectGender(g){
+  myGender = g;
+  $("gM").className = g === "m" ? "sel-m" : "";
+  $("gF").className = g === "f" ? "sel-f" : "";
+  validate();
+}
+$("gM").onclick = function(){ selectGender("m"); };
+$("gF").onclick = function(){ selectGender("f"); };
+$("birth").onchange = validate;
+function validate(){
+  var b = $("birth").value, err = "";
+  myAge = b ? calcAge(b) : null;
+  if(b && (isNaN(myAge) || myAge < 18)) err = "18歳未満は利用できません";
+  if(b && myAge > 100) err = "生年月日を確認してください";
+  $("err").textContent = err;
+  $("enterBtn").disabled = !(b && myGender && !err);
+}
+validate();
+
+function show(id){
+  ["entry","waiting","chat"].forEach(function(s){ $(s).classList.toggle("active", s === id); });
+}
+function opposite(){ return myGender === "m" ? "f" : "m"; }
+function pub(topic, obj){ if(client && client.connected) client.publish(NS + "/" + topic, JSON.stringify(obj), {qos:0}); }
+
+$("enterBtn").onclick = function(){
+  try{ localStorage.setItem("randchat-profile", JSON.stringify({birth:$("birth").value, gender:myGender})); }catch(e){}
+  state = "waiting"; show("waiting");
+  $("waitText").textContent = "接続しています…";
+  connect();
+};
+$("cancelBtn").onclick = function(){ teardown(); state="entry"; show("entry"); };
+$("leaveBtn").onclick = function(){ endChat(true); teardown(); state="entry"; show("entry"); };
+$("nextBtn").onclick = function(){ endChat(true); startWaiting(); };
+$("reportBtn").onclick = function(){
+  if(partner) cooldown[partner.id] = Date.now() + 3600e3;
+  endChat(true); startWaiting();
+};
+
+function connect(){
+  if(client){ startWaiting(); return; }
+  client = mqtt.connect(BROKERS[brokerIdx], {clientId:"rc-"+myId, clean:true, connectTimeout:8000, reconnectPeriod:0});
+  client.on("connect", function(){
+    reconnects = 0;
+    client.subscribe(NS + "/waiting/" + opposite());
+    client.subscribe(NS + "/inbox/" + myId);
+    if(state === "waiting" || state === "inviting") startWaiting();
+    else if(state === "chat" && roomId) client.subscribe(NS + "/room/" + roomId);
+  });
+  client.on("message", onMessage);
+  client.on("error", function(){});
+  client.on("close", function(){
+    if(state === "entry") return;
+    if(++reconnects > 6){ sysToEntry("接続できませんでした。時間をおいて再度お試しください"); return; }
+    brokerIdx = (brokerIdx + 1) % BROKERS.length;
+    var old = client; client = null;
+    try{ old.end(true); }catch(e){}
+    setTimeout(function(){ if(state !== "entry") connect(); }, 1500);
+  });
+}
+function sysToEntry(msg){ teardown(); state="entry"; show("entry"); $("err").textContent = msg; }
+function teardown(){
+  clearInterval(heartbeat); clearTimeout(inviteTimer);
+  if(client){ var c = client; client = null; try{ c.end(true); }catch(e){} }
+  roomId = null; partner = null;
+}
+
+function startWaiting(){
+  state = "waiting"; roomId = null; partner = null;
+  show("waiting");
+  $("waitText").textContent = (myGender === "m" ? "女性" : "男性") + "を探しています…";
+  $("waitSub").textContent = "相手が入室すると自動で繋がります";
+  clearInterval(heartbeat);
+  var beat = function(){
+    if(state === "waiting") pub("waiting/" + myGender, {id:myId, gender:myGender, age:myAge, ts:Date.now()});
+  };
+  beat(); heartbeat = setInterval(beat, 2000);
+}
+
+function onMessage(topic, payload){
+  var msg;
+  try{ msg = JSON.parse(payload.toString()); }catch(e){ return; }
+  var parts = topic.split("/"); // NS, kind, key
+  var kind = parts[1], key = parts[2];
+
+  if(kind === "waiting" && state === "waiting"){
+    if(!msg.id || msg.id === myId || msg.gender === myGender) return;
+    if(Date.now() - (msg.ts || 0) > 6000) return;
+    if(cooldown[msg.id] && cooldown[msg.id] > Date.now()) return;
+    // smaller id invites, to avoid both inviting at once
+    if(myId > msg.id) return;
+    state = "inviting";
+    roomId = Math.random().toString(36).slice(2,12);
+    partner = {id:msg.id, gender:msg.gender, age:msg.age};
+    pub("inbox/" + msg.id, {type:"invite", from:myId, gender:myGender, age:myAge, room:roomId});
+    clearTimeout(inviteTimer);
+    inviteTimer = setTimeout(function(){
+      if(state === "inviting"){ cooldown[partner.id] = Date.now() + 8000; startWaiting(); }
+    }, 5000);
+    return;
+  }
+
+  if(kind === "inbox"){
+    if(msg.type === "invite" && (state === "waiting")){
+      if(msg.gender === myGender) return;
+      if(cooldown[msg.from] && cooldown[msg.from] > Date.now()) return;
+      partner = {id:msg.from, gender:msg.gender, age:msg.age};
+      roomId = msg.room;
+      pub("inbox/" + msg.from, {type:"accept", from:myId, room:roomId});
+      enterChat();
+    }else if(msg.type === "accept" && state === "inviting" && msg.room === roomId){
+      clearTimeout(inviteTimer);
+      enterChat();
+    }
+    return;
+  }
+
+  if(kind === "room" && state === "chat" && key === roomId){
+    if(msg.from === myId) return;
+    if(msg.type === "text") addMsg("them", msg.text);
+    else if(msg.type === "image-chunk") receiveChunk(msg);
+    else if(msg.type === "bye"){
+      addSys("相手が退出しました。「次の人」で新しい相手を探せます");
+      setInputEnabled(false);
+      if(partner) cooldown[partner.id] = Date.now() + 8000;
+    }
+  }
+}
+
+function enterChat(){
+  state = "chat";
+  clearInterval(heartbeat);
+  client.subscribe(NS + "/room/" + roomId);
+  show("chat");
+  $("msgs").innerHTML = "";
+  var g = partner.gender === "m" ? "♂ 男性" : "♀ 女性";
+  $("partnerInfo").innerHTML = g + "（" + ageLabel(partner.age) + "）と接続中<small>個人情報は送らないでください</small>";
+  addSys("繋がりました。あいさつしてみましょう");
+  setInputEnabled(true);
+}
+function endChat(notify){
+  if(state === "chat" && roomId){
+    if(notify) pub("room/" + roomId, {from:myId, type:"bye"});
+    if(client) client.unsubscribe(NS + "/room/" + roomId);
+  }
+  clearTimeout(inviteTimer);
+  roomId = null; partner = null;
+}
+function setInputEnabled(on){
+  $("textIn").disabled = !on; $("sendBtn").disabled = !on; $("imgBtn").disabled = !on;
+}
+function addSys(t){
+  var d = document.createElement("div"); d.className = "sys"; d.textContent = t;
+  $("msgs").appendChild(d); scrollDown();
+}
+function addMsg(who, text){
+  var d = document.createElement("div"); d.className = "msg " + who; d.textContent = text;
+  $("msgs").appendChild(d); scrollDown();
+}
+function addImage(who, dataUrl){
+  var d = document.createElement("div"); d.className = "msg " + who;
+  var img = document.createElement("img"); img.src = dataUrl;
+  if(who === "them"){
+    img.className = "blurred"; img.title = "タップで表示";
+    img.onclick = function(){ img.classList.toggle("blurred"); };
+  }
+  d.appendChild(img); $("msgs").appendChild(d); scrollDown();
+}
+function scrollDown(){ var m = $("msgs"); m.scrollTop = m.scrollHeight; }
+
+function sendText(){
+  var t = $("textIn").value.trim();
+  if(!t || state !== "chat") return;
+  $("textIn").value = "";
+  addMsg("me", t);
+  pub("room/" + roomId, {from:myId, type:"text", text:t.slice(0,1000)});
+}
+$("sendBtn").onclick = sendText;
+$("textIn").addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.isComposing) sendText(); });
+
+$("imgBtn").onclick = function(){ $("fileIn").click(); };
+$("fileIn").onchange = function(){
+  var f = $("fileIn").files[0];
+  $("fileIn").value = "";
+  if(!f || state !== "chat") return;
+  var url = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = function(){
+    URL.revokeObjectURL(url);
+    var max = 1280, w = img.width, h = img.height;
+    if(w > max || h > max){ var s = max / Math.max(w,h); w = Math.round(w*s); h = Math.round(h*s); }
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+    var dataUrl = c.toDataURL("image/jpeg", 0.8);
+    addImage("me", dataUrl);
+    // chunked send (public broker payload limits)
+    var msgId = Math.random().toString(36).slice(2,10);
+    var CH = 50000, total = Math.ceil(dataUrl.length / CH);
+    for(var i = 0; i < total; i++){
+      pub("room/" + roomId, {from:myId, type:"image-chunk", msgId:msgId, idx:i, total:total,
+        data:dataUrl.slice(i*CH, (i+1)*CH)});
+    }
+  };
+  img.src = url;
+};
+function receiveChunk(msg){
+  var e = imgChunks[msg.msgId];
+  if(!e){ e = imgChunks[msg.msgId] = {parts:new Array(msg.total), got:0, total:msg.total}; }
+  if(e.parts[msg.idx] === undefined){ e.parts[msg.idx] = msg.data; e.got++; }
+  if(e.got === e.total){
+    delete imgChunks[msg.msgId];
+    var dataUrl = e.parts.join("");
+    if(dataUrl.indexOf("data:image/") === 0) addImage("them", dataUrl);
+  }
+}
+window.addEventListener("beforeunload", function(){ endChat(true); });
+})();
+</script>
+</body>
+</html>
