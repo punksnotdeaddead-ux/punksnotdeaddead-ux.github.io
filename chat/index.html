@@ -102,7 +102,7 @@
 (function(){
 "use strict";
 var NS = "yana-randchat-v1";
-var BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+var BROKERS = ["wss://mqtt.eclipseprojects.io:443/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 var $ = function(id){ return document.getElementById(id); };
 var myId = Math.random().toString(36).slice(2,10) + Date.now().toString(36);
 var myGender = null, myAge = null;
