@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>probe</title></head>
+<body><pre id="out">testing...</pre>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+var out=document.getElementById('out'); var lines=[];
+function log(s){lines.push(s); out.textContent=lines.join('\n');}
+log('mqtt lib: '+(typeof mqtt));
+var brokers=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.iotbhai.io:443','wss://broker.hivemq.com:8884/mqtt'];
+brokers.forEach(function(url){
+  try{
+    var c=mqtt.connect(url,{clientId:'probe-'+Math.random().toString(36).slice(2,8),connectTimeout:8000,reconnectPeriod:0});
+    c.on('connect',function(){log(url+' CONNECTED'); c.end(true);});
+    c.on('error',function(e){log(url+' ERROR '+e.message);});
+    c.on('close',function(){log(url+' CLOSE');});
+  }catch(e){log(url+' THROW '+e.message);}
+});
+// ntfy test
+var topic='yana-probe-'+Math.random().toString(36).slice(2,10);
+try{
+  var es=new EventSource('https://ntfy.sh/'+topic+'/sse');
+  es.onopen=function(){log('ntfy SSE OPEN');
+    fetch('https://ntfy.sh/'+topic,{method:'POST',body:'{"hello":1}'}).then(function(r){log('ntfy POST status '+r.status);}).catch(function(e){log('ntfy POST ERR '+e.message);});
+  };
+  es.onmessage=function(e){log('ntfy SSE MSG '+e.data.slice(0,120));};
+  es.onerror=function(){log('ntfy SSE ERROR');};
+}catch(e){log('ntfy THROW '+e.message);}
+setTimeout(function(){log('DONE');},15000);
+</script></body></html>
