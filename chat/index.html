@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ランダムチャット</title>
+<title>カメラ強制ONチャット改</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#0f1115;color:#e8eaf0;height:100dvh;display:flex;flex-direction:column}
@@ -48,13 +48,18 @@
   .ibtn{width:48px;height:48px;border-radius:50%;border:0;font-size:20px;cursor:pointer;background:#2a3040;color:#e8eaf0;flex:none}
   #sendBtn{background:#2563eb;color:#fff;font-weight:700;font-size:15px;width:auto;padding:0 20px;border-radius:24px}
   #sendBtn:disabled,.ibtn:disabled{opacity:.4}
+  #waitVideo{width:min(72vw,300px);aspect-ratio:3/4;object-fit:cover;border-radius:16px;background:#000;transform:scaleX(-1);margin-bottom:18px}
+  #videoArea{position:relative;background:#000;height:38dvh;flex:none}
+  #remoteVideo{width:100%;height:100%;object-fit:cover;display:block}
+  #localVideo{position:absolute;right:10px;bottom:10px;width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,.6);transform:scaleX(-1);background:#111}
+  #videoWait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa3b5;font-size:14px}
 </style>
 </head>
 <body>
 
 <div id="entry" class="screen active">
   <div class="card">
-    <h1>🎲 ランダムチャット</h1>
+    <h1>📷 カメラ強制ONチャット改</h1>
     <div class="sub">異性と1対1でランダムに繋がります<br>登録不要・匿名</div>
     <label>生年月日</label>
     <input type="date" id="birth" max="">
@@ -68,6 +73,7 @@
     <div class="rules">
       ・18歳未満は利用できません<br>
       ・男性は女性と、女性は男性とのみ繋がります<br>
+      ・入室にはカメラONが必須です。あなたの映像は相手に表示されます<br>
       ・個人情報（本名・住所・電話番号等）は送らないでください<br>
       ・嫌な相手は「通報」で切断できます。画像はタップするまでぼかして表示されます
     </div>
@@ -75,6 +81,7 @@
 </div>
 
 <div id="waiting" class="screen">
+  <video id="waitVideo" autoplay playsinline muted></video>
   <div class="spinner"></div>
   <div id="waitText" style="font-size:17px">相手を探しています…</div>
   <div style="color:#9aa3b5;font-size:13px;margin-top:8px" id="waitSub"></div>
@@ -87,6 +94,11 @@
     <button class="hbtn report" id="reportBtn">通報</button>
     <button class="hbtn next" id="nextBtn">次の人 ▶</button>
     <button class="hbtn" id="leaveBtn">終了</button>
+  </div>
+  <div id="videoArea">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div id="videoWait">相手の映像を接続中…</div>
+    <video id="localVideo" autoplay playsinline muted></video>
   </div>
   <div id="msgs"></div>
   <div id="inputBar">
@@ -102,7 +114,7 @@
 (function(){
 "use strict";
 var NS = "yana-randchat-v1";
-var BROKERS = ["wss://mqtt.eclipseprojects.io:443/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+var BROKERS = ["wss://mqtt.iotbhai.io:443", "wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
 var $ = function(id){ return document.getElementById(id); };
 var myId = Math.random().toString(36).slice(2,10) + Date.now().toString(36);
 var myGender = null, myAge = null;
@@ -111,6 +123,7 @@ var roomId = null, partner = null, heartbeat = null, inviteTimer = null;
 var cooldown = {}; // id -> until timestamp
 var imgChunks = {}; // msgId -> {parts:[], total, from}
 var brokerIdx = 0, reconnects = 0;
+var localStream = null, pc = null, isOfferer = false, pendingIce = [];
 
 $("birth").max = new Date().toISOString().slice(0,10);
 // restore previous input
@@ -154,12 +167,34 @@ function pub(topic, obj){ if(client && client.connected) client.publish(NS + "/"
 
 $("enterBtn").onclick = function(){
   try{ localStorage.setItem("randchat-profile", JSON.stringify({birth:$("birth").value, gender:myGender})); }catch(e){}
-  state = "waiting"; show("waiting");
-  $("waitText").textContent = "接続しています…";
-  connect();
+  $("err").textContent = "";
+  $("enterBtn").disabled = true;
+  $("enterBtn").textContent = "カメラを起動中…";
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    cameraDenied(); return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}, audio:false}).then(function(stream){
+    localStream = stream;
+    $("waitVideo").srcObject = stream;
+    $("localVideo").srcObject = stream;
+    $("enterBtn").disabled = false;
+    $("enterBtn").textContent = "入室する";
+    state = "waiting"; show("waiting");
+    $("waitText").textContent = "接続しています…";
+    connect();
+  }).catch(cameraDenied);
 };
-$("cancelBtn").onclick = function(){ teardown(); state="entry"; show("entry"); };
-$("leaveBtn").onclick = function(){ endChat(true); teardown(); state="entry"; show("entry"); };
+function cameraDenied(){
+  $("enterBtn").disabled = false;
+  $("enterBtn").textContent = "入室する";
+  $("err").textContent = "カメラをONにしないと入室できません。ブラウザのカメラ許可をONにしてください";
+  state = "entry"; show("entry");
+}
+function stopCamera(){
+  if(localStream){ localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
+}
+$("cancelBtn").onclick = function(){ teardown(); stopCamera(); state="entry"; show("entry"); };
+$("leaveBtn").onclick = function(){ endChat(true); teardown(); stopCamera(); state="entry"; show("entry"); };
 $("nextBtn").onclick = function(){ endChat(true); startWaiting(); };
 $("reportBtn").onclick = function(){
   if(partner) cooldown[partner.id] = Date.now() + 3600e3;
@@ -218,7 +253,7 @@ function onMessage(topic, payload){
     if(cooldown[msg.id] && cooldown[msg.id] > Date.now()) return;
     // smaller id invites, to avoid both inviting at once
     if(myId > msg.id) return;
-    state = "inviting";
+    state = "inviting"; isOfferer = true;
     roomId = Math.random().toString(36).slice(2,12);
     partner = {id:msg.id, gender:msg.gender, age:msg.age};
     pub("inbox/" + msg.id, {type:"invite", from:myId, gender:myGender, age:myAge, room:roomId});
@@ -234,6 +269,7 @@ function onMessage(topic, payload){
       if(msg.gender === myGender) return;
       if(cooldown[msg.from] && cooldown[msg.from] > Date.now()) return;
       partner = {id:msg.from, gender:msg.gender, age:msg.age};
+      isOfferer = false;
       roomId = msg.room;
       pub("inbox/" + msg.from, {type:"accept", from:myId, room:roomId});
       enterChat();
@@ -246,7 +282,8 @@ function onMessage(topic, payload){
 
   if(kind === "room" && state === "chat" && key === roomId){
     if(msg.from === myId) return;
-    if(msg.type === "text") addMsg("them", msg.text);
+    if(msg.type === "signal") onSignal(msg.data);
+    else if(msg.type === "text") addMsg("them", msg.text);
     else if(msg.type === "image-chunk") receiveChunk(msg);
     else if(msg.type === "bye"){
       addSys("相手が退出しました。「次の人」で新しい相手を探せます");
@@ -266,6 +303,7 @@ function enterChat(){
   $("partnerInfo").innerHTML = g + "（" + ageLabel(partner.age) + "）と接続中<small>個人情報は送らないでください</small>";
   addSys("繋がりました。あいさつしてみましょう");
   setInputEnabled(true);
+  startPeer();
 }
 function endChat(notify){
   if(state === "chat" && roomId){
@@ -273,7 +311,52 @@ function endChat(notify){
     if(client) client.unsubscribe(NS + "/room/" + roomId);
   }
   clearTimeout(inviteTimer);
+  if(pc){ try{ pc.close(); }catch(e){} pc = null; }
+  pendingIce = [];
+  $("remoteVideo").srcObject = null;
+  $("videoWait").style.display = "flex";
   roomId = null; partner = null;
+}
+function startPeer(){
+  pc = new RTCPeerConnection({iceServers:[
+    {urls:"stun:stun.l.google.com:19302"},
+    {urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject"},
+    {urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject"}
+  ]});
+  if(localStream) localStream.getTracks().forEach(function(t){ pc.addTrack(t, localStream); });
+  pc.ontrack = function(e){
+    $("remoteVideo").srcObject = e.streams[0];
+    $("videoWait").style.display = "none";
+  };
+  pc.onicecandidate = function(e){
+    if(e.candidate) pub("room/" + roomId, {from:myId, type:"signal", data:{ice:e.candidate}});
+  };
+  if(isOfferer){
+    pc.createOffer().then(function(offer){
+      return pc.setLocalDescription(offer);
+    }).then(function(){
+      pub("room/" + roomId, {from:myId, type:"signal", data:{sdp:pc.localDescription}});
+    }).catch(function(){});
+  }
+}
+function onSignal(data){
+  if(!pc || !data) return;
+  if(data.sdp){
+    pc.setRemoteDescription(new RTCSessionDescription(data.sdp)).then(function(){
+      pendingIce.forEach(function(c){ pc.addIceCandidate(new RTCIceCandidate(c)).catch(function(){}); });
+      pendingIce = [];
+      if(data.sdp.type === "offer"){
+        return pc.createAnswer().then(function(ans){
+          return pc.setLocalDescription(ans);
+        }).then(function(){
+          pub("room/" + roomId, {from:myId, type:"signal", data:{sdp:pc.localDescription}});
+        });
+      }
+    }).catch(function(){});
+  }else if(data.ice){
+    if(pc.remoteDescription) pc.addIceCandidate(new RTCIceCandidate(data.ice)).catch(function(){});
+    else pendingIce.push(data.ice);
+  }
 }
 function setInputEnabled(on){
   $("textIn").disabled = !on; $("sendBtn").disabled = !on; $("imgBtn").disabled = !on;
