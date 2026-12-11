@@ -62,6 +62,21 @@
 </div>
 
 <section>
+  <h2>アカウントの動画一覧（monsnode風）</h2>
+  <div class="row">
+    <input type="text" id="acctSearch" placeholder="@アカウントID">
+    <button class="btn" id="acctSearchBtn">表示</button>
+  </div>
+  <div class="empty" id="acctMsg" style="margin-top:8px"></div>
+  <div class="row" id="acctFallback" style="display:none;margin-top:10px">
+    <button class="btn sub" id="openMons" style="flex:1">monsnodeで開く</button>
+    <button class="btn sub" id="openXMedia" style="flex:1">Xメディア欄</button>
+  </div>
+  <div class="grid" id="acctGrid" style="margin-top:12px"></div>
+  <button class="btn sub" id="moreBtn" style="display:none;width:100%;margin-top:12px">もっと見る</button>
+</section>
+
+<section>
   <h2>ジャンル巡回</h2>
   <div class="toggle">
     <button id="sortTop" class="on">話題順</button>
@@ -149,7 +164,7 @@ function renderAccts(){
     var d=document.createElement("div"); d.className="acct";
     var n=document.createElement("div"); n.className="name"; n.textContent="@"+h;
     var go=document.createElement("button"); go.className="go"; go.textContent="動画を見る";
-    go.onclick=function(){window.open("https://x.com/"+h+"/media","_blank");};
+    go.onclick=function(){ loadAccount(h); };
     var del=document.createElement("button"); del.textContent="削除";
     del.onclick=function(){ var x=loadAccts(); x.splice(i,1); saveAccts(x); renderAccts(); };
     d.appendChild(n); d.appendChild(go); d.appendChild(del); box.appendChild(d);
@@ -162,6 +177,58 @@ $("addAcct").onclick=function(){
   saveAccts(a); $("handle").value=""; renderAccts();
 };
 renderAccts();
+
+/* account video grid (monsnode-style) */
+var acctCursor=null, acctHandle=null;
+function loadAccount(h){
+  h=(h||"").trim().replace(/^@/,"").replace(/^https?:\/\/(x|twitter)\.com\//,"").split(/[/?]/)[0];
+  if(!/^[A-Za-z0-9_]{1,15}$/.test(h)) return;
+  acctHandle=h; acctCursor=null;
+  $("acctSearch").value="@"+h;
+  $("acctGrid").innerHTML=""; $("moreBtn").style.display="none";
+  $("acctFallback").style.display="flex";
+  $("openMons").onclick=function(){window.open("https://monsnode.com/user/"+h+"/","_blank");};
+  $("openXMedia").onclick=function(){window.open("https://x.com/"+h+"/media","_blank");};
+  fetchAcctPage();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function fetchAcctPage(){
+  $("acctMsg").textContent="@"+acctHandle+" の動画を取得中…";
+  var url="https://api.fxtwitter.com/2/profile/"+acctHandle+"/media?count=40"+(acctCursor?"&cursor="+encodeURIComponent(acctCursor):"");
+  fetch(url).then(function(r){return r.json();}).then(function(j){
+    var results=(j&&j.results)||[];
+    var vids=[];
+    results.forEach(function(st){
+      ((st.media&&st.media.videos)||[]).forEach(function(v){
+        vids.push({id:st.id,video:v.url,thumb:v.thumbnail_url||"",author:acctHandle,text:st.text||""});
+      });
+    });
+    if(!results.length && !$("acctGrid").children.length){
+      $("acctMsg").textContent="このアカウントはアプリ内で取得できませんでした（センシティブ系アカウントは取得制限にかかることが多いです）。下のボタンから開いてください。";
+      $("moreBtn").style.display="none"; return;
+    }
+    vids.forEach(function(item){
+      var d=document.createElement("div"); d.className="cell";
+      var img=document.createElement("img"); img.src=item.thumb; img.loading="lazy";
+      d.appendChild(img);
+      d.onclick=function(){
+        var c=loadColl().filter(function(x){return x.id!==item.id;});
+        c.unshift(item); saveColl(c.slice(0,200)); renderColl();
+        play(item);
+      };
+      $("acctGrid").appendChild(d);
+    });
+    acctCursor=j.cursor&&j.cursor.bottom;
+    $("moreBtn").style.display=acctCursor?"block":"none";
+    $("acctMsg").textContent="@"+acctHandle+"：動画 "+$("acctGrid").children.length+"件表示中（タップで再生＆保存）";
+    if(!vids.length && acctCursor) fetchAcctPage();
+  }).catch(function(){
+    $("acctMsg").textContent="取得できませんでした。下のボタンから開いてください。";
+  });
+}
+$("acctSearchBtn").onclick=function(){loadAccount($("acctSearch").value);};
+$("acctSearch").addEventListener("keydown",function(e){if(e.key==="Enter")loadAccount($("acctSearch").value);});
+$("moreBtn").onclick=fetchAcctPage;
 
 /* collection + in-app player via FxEmbed */
 function loadColl(){ try{return JSON.parse(localStorage.getItem("xpatrol-coll")||"[]");}catch(e){return[];} }
