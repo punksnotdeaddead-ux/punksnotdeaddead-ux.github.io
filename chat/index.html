@@ -85,6 +85,7 @@
   <div class="spinner"></div>
   <div id="waitText" style="font-size:17px">相手を探しています…</div>
   <div style="color:#9aa3b5;font-size:13px;margin-top:8px" id="waitSub"></div>
+  <div style="color:#9aa3b5;font-size:13px;margin-top:6px" id="waitCount"></div>
   <button class="ghost" id="cancelBtn">キャンセル</button>
 </div>
 
@@ -124,6 +125,7 @@ var cooldown = {}; // id -> until timestamp
 var imgChunks = {}; // msgId -> {parts:[], total, from}
 var brokerIdx = 0, reconnects = 0;
 var localStream = null, pc = null, isOfferer = false, pendingIce = [];
+var seenWaiting = {}; // id -> {gender, ts}
 
 $("birth").max = new Date().toISOString().slice(0,10);
 // restore previous input
@@ -206,7 +208,7 @@ function connect(){
   client = mqtt.connect(BROKERS[brokerIdx], {clientId:"rc-"+myId, clean:true, connectTimeout:8000, reconnectPeriod:0});
   client.on("connect", function(){
     reconnects = 0;
-    client.subscribe(NS + "/waiting/" + opposite());
+    client.subscribe(NS + "/waiting/m"); client.subscribe(NS + "/waiting/f");
     client.subscribe(NS + "/inbox/" + myId);
     if(state === "waiting" || state === "inviting") startWaiting();
     else if(state === "chat" && roomId) client.subscribe(NS + "/room/" + roomId);
@@ -229,6 +231,15 @@ function teardown(){
   roomId = null; partner = null;
 }
 
+function updateWaitCount(){
+  var now = Date.now(), m = 0, f = 0;
+  Object.keys(seenWaiting).forEach(function(id){
+    if(now - seenWaiting[id].ts > 7000){ delete seenWaiting[id]; return; }
+    if(seenWaiting[id].gender === "m") m++; else f++;
+  });
+  var el = $("waitCount");
+  if(el) el.textContent = "現在待機中：男性 " + m + "人 ／ 女性 " + f + "人";
+}
 function startWaiting(){
   state = "waiting"; roomId = null; partner = null;
   show("waiting");
@@ -238,7 +249,7 @@ function startWaiting(){
   var beat = function(){
     if(state === "waiting") pub("waiting/" + myGender, {id:myId, gender:myGender, age:myAge, ts:Date.now()});
   };
-  beat(); heartbeat = setInterval(beat, 2000);
+  beat(); updateWaitCount(); heartbeat = setInterval(function(){ beat(); updateWaitCount(); }, 2000);
 }
 
 function onMessage(topic, payload){
@@ -247,6 +258,10 @@ function onMessage(topic, payload){
   var parts = topic.split("/"); // NS, kind, key
   var kind = parts[1], key = parts[2];
 
+  if(kind === "waiting"){
+    if(msg.id && msg.id !== myId && msg.gender) seenWaiting[msg.id] = {gender:msg.gender, ts:Date.now()};
+    updateWaitCount();
+  }
   if(kind === "waiting" && state === "waiting"){
     if(!msg.id || msg.id === myId || msg.gender === myGender) return;
     if(Date.now() - (msg.ts || 0) > 6000) return;
